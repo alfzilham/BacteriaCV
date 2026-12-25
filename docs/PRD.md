@@ -2,8 +2,10 @@
 
 > STATUS: FINAL (version 1.0). Product decisions have been agreed through product-brainstorming sessions.
 
+> Current as of 26 December 2026. The project is paused. See [CHECKPOINT.md](CHECKPOINT.md) for the state and the open work.
+
 ## 1. Summary
-A Computer Vision prototype that accepts a single digital microscope image and displays the cell shape, Gram status, confidence score per head, and a visualization of each preprocessing stage in sequence. Runs on a laptop or PC with a consumer GPU.
+A Computer Vision prototype that accepts a single digital microscope image and displays the cell shape, Gram status, confidence score per head, and a visualization of each preprocessing stage in sequence. It is delivered as a public website backed by an API, and as an Android app that works offline.
 
 ## 2. The Problem
 Manual bacterial classification is time-consuming and prone to reader error. Meanwhile, students studying the integration of microbiology and Computer Vision struggle to connect Gram staining theory with the actual computational process. This prototype bridges the two.
@@ -26,7 +28,7 @@ Priority when a conflict arises: report quality and the rubric come first; the p
 
 ### 4.1 Student Requirement Priority Order
 1. Understand the flow (highest): visualization of each preprocessing stage.
-2. Modify the code: modules structured according to DESIGN.md section 8.
+2. Modify the code: modules structured according to DESIGN.md section 7.
 3. Fast results: covered by the demo criteria.
 4. Compare with the true label: a development feature, because the demo interface does not include test data.
 
@@ -89,3 +91,15 @@ According to SPEC.md section 2, plus:
 | Student requirement order: flow, code, fast results, true label | product-brainstorming session |
 | Sequential preprocessing stage display, without Grad-CAM | product-brainstorming session |
 | Failed stage displayed with a specific caption | product-brainstorming session |
+
+## 11. Public Release
+
+| Surface | User outcome | State on 26 December 2026 |
+|---------|--------------|---------------------------|
+| Website | Read what the tool does and try four samples | Live |
+| Web analysis | Upload an image and get a result | Not available, the API is off |
+| Android | Install an APK and classify offline | Not released, the download button is a demo |
+
+The ordered work list is issues #66 to #79. Release order: dependencies and security, Android correctness, Android build, API, website connection, checks, release.
+
+Success for the release: a person who has never seen the project can analyze an image on the website and install the APK without help from the owner, and every result says it is not a diagnosis.
