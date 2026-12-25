@@ -1,5 +1,7 @@
 # WORKFLOW: Alur Kerja Owner dan Claude Code
 
+> Berlaku per 26 Desember 2026. Proyek sedang dijeda, lihat [CHECKPOINT.md](CHECKPOINT.md).
+
 Dokumen ini mengatur cara kerja, bukan isi produk. Keputusan produk dan teknis
 tetap mengikuti `SPEC.md`, `ARCHITECTURE.md`, `DESIGN.md`, `PRD.md`, dan
 `CONTEXT.md`.
@@ -21,8 +23,7 @@ tetap mengikuti `SPEC.md`, `ARCHITECTURE.md`, `DESIGN.md`, `PRD.md`, dan
 4. Claude Code menunggu persetujuan eksplisit owner. Tidak ada kode yang diubah
    sebelum owner menyetujui.
 5. Claude Code mengimplementasikan hanya lingkup yang disetujui.
-6. Claude Code menjalankan validasi: `python -m pytest tests -q` dan, bila
-   menyentuh lapisan web, menjalankan server lalu memeriksa `/api/health`.
+6. Claude Code menjalankan cek untuk aplikasi yang diubah (bagian 7).
    Validasi yang tidak bisa dijalankan dilaporkan sebagai "belum dicek".
 7. Claude Code melaporkan berkas yang berubah, hasil validasi, dan risiko
    yang tersisa.
@@ -41,8 +42,8 @@ branch baru.
 2. Dua kalimat review, masing-masing di kotak kode sendiri: satu untuk review
    Comment, satu untuk review Approval.
 3. Perintah `gh release create` hanya setelah lima PR tergabung sejak release
-   terakhir. Tag naik di patch sampai 9 (v1.0.0 sampai v1.0.9), lalu minor naik
-   dan patch kembali ke 0 (v1.1.0).
+   terakhir. Release saat ini `v0.1.0`. Tag naik di patch sampai 9, lalu minor
+   naik dan patch kembali ke 0.
 
 Aturan PowerShell:
 
@@ -71,11 +72,23 @@ Aturan PowerShell:
   data train.
 - Tidak ada tes yang dihapus atau dilemahkan agar tugas lulus.
 
-## 6. Struktur yang perlu diketahui
+## 6. Aturan PR
 
-- Model: paket `bacteriacv/` (preprocess, model, infer, visualize, train,
-  evaluate, datasets).
-- View: `app/views/templates/index.html` dan `app/views/static/`.
-- Controller: `app/controllers/`, dibantu `app/services/`.
-- Titik masuk server: `app.main:app`. Di PowerShell jalankan
-  `python -m uvicorn app.main:app --host 0.0.0.0 --port 8000`.
+- Satu Issue, satu branch, satu PR draft. Kerjakan issue berurutan (Langkah 01 sampai 14).
+- Body PR berbahasa Indonesia: Ringkasan, Perubahan, Validasi, Dampak Data atau
+  Deployment Checklist, lalu `Closes #N`.
+- Jalankan `git diff --check` sebelum push. Tanpa `git reset --hard`, tanpa
+  `git checkout --`, tanpa force push.
+- Sampaikan pemahaman dan minta izin sebelum mengubah kode.
+- Jika `graphify-out/graph.json` ada, ikuti aturan di `CLAUDE.md`.
+
+## 7. Cek per aplikasi
+
+| Aplikasi | Perintah |
+|----------|----------|
+| API (`apps/api`) | `python -m pytest tests -q` |
+| Situs (`apps/site`) | `npm run lint`, `npm test`, `npm run build` |
+| Mobile (`apps/mobile`) | `flutter analyze --fatal-infos`, `flutter test` |
+| Repo | `bash tools/check-policy.sh` |
+
+Cara menjalankan tiap aplikasi ada di `README.md` pada bagian Getting started.
