@@ -1,5 +1,19 @@
 # ARCHITECTURE: Computer Vision Based Bacterial Classification System
 
+> Current as of 26 December 2026. The project is paused. See [CHECKPOINT.md](CHECKPOINT.md) for the state and the open work.
+
+## 0. Repository and Deployment
+
+| Part | Folder | Stack | Where it runs |
+|------|--------|-------|---------------|
+| Website | `apps/site` | Next.js 15, React 19, TypeScript | Vercel, https://bacteriacv.vercel.app |
+| API | `apps/api` | FastAPI, PyTorch (CPU) | Not hosted. The Railway service is off |
+| Android app | `apps/mobile` | Flutter, ONNX Runtime on device | Not released |
+
+Also: `tools/` (policy check and helper scripts) and `.github/workflows/ci.yml` (API tests on Python 3.11 to 3.13, site lint, test and build, dependency audit, Flutter analyze and test, repository policy).
+
+Sections 1 to 8 describe the model and the API (paths are relative to `apps/api`). Sections 9 and 10 describe the website and the Android app.
+
 ## 1. Overview
 A five-stage linear pipeline. The training stage and the inference stage share the same preprocessing module and backbone, but the training stage additionally uses a lookup table and class weighting.
 
@@ -87,7 +101,9 @@ At the training stage, the target label is taken from the lookup table [L] befor
 
 ### C7. Web Interface
 - Upload an image, run inference, display the result and visualization.
-- Backend: FastAPI. Frontend: a single HTML page.
+- Backend: FastAPI. It still serves its own single HTML page at `/`. The public interface is the website in section 9.
+- `POST /api/predict` is rate limited in memory per process (`RATE_LIMIT_PER_MINUTE`, default 20, `0` is off; answers 429 with `Retry-After`). `RATE_LIMIT_TRUST_FORWARDED=1` reads the client from `X-Forwarded-For` and is only safe behind a proxy that appends it.
+- CORS origins come from `CORS_ORIGINS`, read from the shell environment. Empty turns CORS off.
 - The web layer follows MVC. The Model is the `bacteriacv` package, the View is
   `app/views/` (template and static assets), and the Controller is
   `app/controllers/` with the logic between them in `app/services/`.
@@ -157,11 +173,9 @@ BacteriaCV/
 │   ├── index.csv                     # path, species, split, fold
 │   └── features/                     # backbone feature cache, derived artifacts
 ├── checkpoints/                      # heads.pt, training_report.json, evaluation.json
-├── docs/                             # SPEC, ARCHITECTURE, DESIGN, PRD, CONTEXT, WORKFLOW
 ├── samples/                          # four sample PNG images for the demo
 ├── scripts/                          # setup_env.ps1, check_env.ps1
-├── tests/
-└── AGENTS.md
+└── tests/
 ```
 
 The structure uses a `bacteriacv` package with the `bacteriacv.` entry point. The reason for using a package rather than a flat `src` folder: the dataset modules depend on each other (`species_map` is used by `download`, `extract`, and `build_index`), and relative imports between packages are tidier than piling modules into one folder.
@@ -212,3 +226,38 @@ represent the measured ability.
 The three discarded files were already damaged inside the DIBaS archives. The SHA-256 of the files on disk is identical
 to the archive entries, so the damage comes from the source, not from the extraction process. The full
 list with reasons is recorded in `data/raw/unreadable.csv`.
+
+## 9. Website (`apps/site`)
+
+- MVC: models in `src/models` (copy dictionary, API contract, changelog mapping), views in `src/views`, routes in `src/app`, controllers in `src/controllers`.
+- Routes: `/` landing, `/app` web app, `/docs/*` (quick start, how it works, API, self-host, limits, FAQ, changelog).
+- `/app` checks `/api/health` once with a 4 second timeout. When the API is unreachable it shows a banner and offers four bundled samples from `public/demo` (rebuilt with `tools/export-stages.ps1`).
+- Session history keeps labels only, in `sessionStorage`, at most 5 entries.
+- The changelog reads GitHub Releases (cached one hour). Tags `web-v*` are web, `mobile-v*` Android, `v<number>` both. `/api/webhooks/github` refreshes it after verifying the HMAC signature.
+- A small service worker caches the shell and never caches API calls.
+- Variables: `NEXT_PUBLIC_API_URL` (fixed at build time), `GITHUB_REPO`, `GITHUB_WEBHOOK_SECRET`, `GITHUB_TOKEN` (optional).
+
+## 10. Android App (`apps/mobile`)
+
+Package id `alfzilham.ilham.bacteriacv_mobile` (locked), version `0.1.0+1`. No backend, account, telemetry or network call.
+
+Pipeline: file picker (not the gallery, which does not list TIFF), size limit 20 MB before reading, decode with the Dart `image` package (the Android codec cannot read TIFF), INTER_AREA resize written in Dart (`area_resize.dart`, checked against OpenCV), int8 ONNX model on XNNPACK with 4 threads, then the same label rules and confidence thresholds as the website.
+
+| Tensor | Name | Shape | Type |
+|--------|------|-------|------|
+| Input | `image_u8` | `[1, 224, 224, 3]` | uint8 |
+| Output | `head_a_logits` | `[1, 2]` | float32 |
+| Output | `head_b_logits` | `[1, 2]` | float32 |
+
+ImageNet normalization is inside the graph. The model file `assets/spike/model_int8.onnx` (31,928,148 bytes) is not in git, and the script that produced it is not in this repository.
+
+### 10.1 What has been measured
+
+- The first technical study (Samsung SM-A075F, Android 16) used an fp16 model: difference from PyTorch 0.000758 on desktop, warm inference 130 ms, TIFF decode 134 ms.
+- In that study **XNNPACK on the device returned a wrong label** (`cocci` for a bacilli image), also for float32 and uint8 variants. NNAPI returned the right label but outside the 0.01 logit tolerance.
+- The app now uses XNNPACK with the int8 model. A desktop ONNX Runtime CPU comparison on 696 images (15 November 2026) gave the same labels as float32 on all of them, with a different confidence level on 16 shape and 6 Gram results. That is not a measurement of XNNPACK on the device and not a comparison with true labels. Proving on-device correctness is open work (issue #69).
+- On-device morphological segmentation was judged not worth it and the panel is not in the app.
+
+### 10.2 Security notes
+
+A source-only audit (incomplete, validators not run) found no confirmed vulnerability. Left to check: pull request token permissions and action cache scope in CI, a decoded pixel limit before resize, and pinning actions to commit hashes. Release builds never use the debug key: they stop without `android/key.properties`.

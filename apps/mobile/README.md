@@ -61,8 +61,8 @@ Pernyataan ini sengaja jujur tentang apa yang belum diketahui:
 - Asal-usul `model_int8.onnx` **tidak tercatat di repo**. Skrip kuantisasinya
   (`spike/scripts/quantize_int8.py`) hanya disebut namanya di arsip audit, dan
   skripnya sendiri tidak ada di monorepo ini.
-- Laporan [SPIKE-REPORT.md](../../docs/v1-mobile-docs/report/SPIKE-REPORT.md)
-  hanya memvalidasi model **fp16** terhadap PyTorch. Laporan itu tidak
+- Laporan spike (ringkasannya di
+  [ARCHITECTURE](../../docs/ARCHITECTURE.md) bagian 10.1) hanya memvalidasi model **fp16** terhadap PyTorch. Laporan itu tidak
   memvalidasi int8.
 - Pengukuran terpisah (15 November 2026) membandingkan keluaran
   `model_int8.onnx` dengan pipeline API float32 pada 696 citra (692 TIFF DIBaS
