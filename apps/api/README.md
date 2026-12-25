@@ -9,7 +9,7 @@ BacteriaCV is a computer vision project for classifying bacterial cell shape and
 - `data/index.csv` holds 669 images: 467 train, 136 validation, and 66 test.
 - The five folds are built from train data only.
 - Species names are mapped through `bacteriacv/datasets/species_map.py` rather than guessed from filenames.
-- The training module and the web interface are not yet part of this dataset stage.
+- Training, evaluation, inference and the web interface are part of this folder.
 
 ## Main structure
 
@@ -37,7 +37,6 @@ BacteriaCV/
 │   ├── index.csv
 │   └── raw/
 │       └── zips_manifest.csv
-├── docs/
 ├── scripts/
 └── tests/
 ```
@@ -127,24 +126,16 @@ Tests cover species mapping, data locations, downloading, extraction, dataset sp
 
 ## Documentation
 
-- [SPEC](../../docs/v1-web-spec/SPEC.md): source of truth for project requirements.
-- [ARCHITECTURE](../../docs/v1-web-spec/ARCHITECTURE.md): architecture and technical decisions.
-- [DESIGN](../../docs/v1-web-spec/DESIGN.md): interface design and module contracts.
+- [SPEC](../../docs/SPEC.md): source of truth for project requirements.
+- [ARCHITECTURE](../../docs/ARCHITECTURE.md): architecture and technical decisions.
+- [DESIGN](../../docs/DESIGN.md): interface design and module contracts.
 - [CONTRIBUTING](../../CONTRIBUTING.md): contribution rules.
 
-## Running the online version
+## Online version
 
-The full version of the application is running at:
+There is no hosted API at the moment. The website runs in demo mode until one is set up again. Run the API locally as described above.
 
-```text
-https://bacteriacv-demo.up.railway.app
-```
-
-Upload images in png, jpg, jpeg, tif, or tiff format with a 20 MB limit. A health check is available at `/api/health` and the model evaluation report at `/api/report`.
-
-To try it without preparing your own images, the `samples/` folder holds four tested PNG images at 768 x 574 that can be uploaded directly to the upload field.
-
-The sample images are derived from the DIBaS dataset (Zielinski et al. 2017, PLOS ONE 12(9):e0184554), reduced to 768 x 574 for demonstration purposes. The Gram status the platform reports for a sample image may differ from the result on the original image because of the scale difference.
+The `samples/` folder holds four PNG images at 768 x 574 that can be uploaded directly. They are derived from the DIBaS dataset (Zielinski et al. 2017, PLOS ONE 12(9):e0184554). The Gram status reported for a sample image may differ from the result on the original image because of the scale difference.
 
 ## Additional image data
 
