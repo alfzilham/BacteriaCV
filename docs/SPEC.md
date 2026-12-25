@@ -1,5 +1,9 @@
 # SPEC: Bacterial Cell Shape and Gram Status Classification System
 
+> Current as of 26 December 2026. The project is paused. See [CHECKPOINT.md](CHECKPOINT.md) for the state and the open work.
+
+Sections 1 to 9 specify the model and the classification core. Section 10 specifies the public release.
+
 ## 1. Objective
 A Computer Vision system that predicts bacterial cell shape (cocci, bacilli, spiral) and Gram status (positive, negative) simultaneously from a single digital microscope image, using one ResNet-50 backbone with two classification heads.
 
@@ -9,7 +13,8 @@ A Computer Vision system that predicts bacterial cell shape (cocci, bacilli, spi
 - Training two heads with a frozen backbone.
 - A lookup table mapping 32 species to (shape, Gram status) pairs for training labels. Candida albicans is excluded from training.
 - Macro F1-score (primary) and accuracy (secondary) evaluation per head.
-- A simple web interface for uploading images and viewing results.
+- A web interface for uploading images and viewing results.
+- An Android app that runs the model on the device.
 
 ### Not included in the first version
 - Full backbone fine-tuning (a later development path).
@@ -86,3 +91,19 @@ A Computer Vision system that predicts bacterial cell shape (cocci, bacilli, spi
 
 ### 9.3 Note
 The full pipeline over 669 images is a development target, not a demo requirement.
+
+## 10. Public Release Requirements
+
+A public release means all three of the following.
+
+| ID | Requirement | State |
+|----|-------------|-------|
+| R1 | Website online with English and Indonesian, light, dark and system themes, documentation and changelog | Done |
+| R2 | Public API answering `/api/health` with `ready`, reachable from the website | Open (#73, #74, #75) |
+| R3 | Signed Android APK, downloadable from the website | Open (#72, #78) |
+| R4 | Android labels proven equal to the reference on a real device | Open (#69) |
+| R5 | Android model reproducible from the repository or downloadable from a Release | Open (#70) |
+
+### 10.1 API contract
+
+`GET /api/health`, `POST /api/predict?stage=0..4` (multipart field `file`), `GET /api/report`. Errors are JSON with `detail`: 400, 413, 415, 429, 500, 503. The contract, the `heads.pt` format and the preprocessing stages do not change without an agreed issue.
