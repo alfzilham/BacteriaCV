@@ -110,8 +110,8 @@ Dataset preparation (download, extraction, species mapping, and the leak-free in
 | `apps/site` | Landing page, documentation, changelog, and web app (Next.js 15, React 19, TypeScript) | Vercel |
 | `apps/api` | Inference API (FastAPI and PyTorch). Model package in `bacteriacv/`, controllers in `app/controllers`, services in `app/services` | Railway |
 | `apps/mobile` | Android app (Flutter). Code in `lib/models`, `lib/views`, `lib/controllers`, and `lib/theme` | APK |
-| `docs/` | Review notes and archived v1 specifications | none |
-| `tools/` | Repository policy check and publishing helper | none |
+| `docs/` | [CHECKPOINT](docs/CHECKPOINT.md), [PRD](docs/PRD.md), [SPEC](docs/SPEC.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [DESIGN](docs/DESIGN.md), [CONTEXT](docs/CONTEXT.md), [WORKFLOW](docs/WORKFLOW.md) | none |
+| `tools/` | Repository policy check and demo export helper | none |
 | `.github/workflows` | Continuous integration | none |
 
 Each app follows the same idea: models hold data and logic, views draw the interface, and controllers connect the two.
@@ -251,10 +251,11 @@ GitHub Actions runs these checks on every pull request: the API tests on Python 
 
 ## Releases and changelog
 
-The changelog page reads GitHub Releases. Tag a web release with `web-v*` and an Android release with `mobile-v*`. When a release is published, the webhook refreshes the changelog on the site.
+The changelog page reads GitHub Releases. Tag a web release with `web-v*`, an Android release with `mobile-v*`, and a combined release with `v*`. When a release is published, the webhook refreshes the changelog on the site.
 
 ## Project status
 
+- **Paused since December 2026.** The hosted API is off, so the web app runs in demo mode. See [docs/CHECKPOINT.md](docs/CHECKPOINT.md) and the open issues.
 - The website, the API, and the documentation are covered by CI.
 - The Android app is still in its technical phase. See `apps/mobile/README.md` for what has been measured so far.
 - Results are an aid for study and screening ideas. They are not a clinical tool.
