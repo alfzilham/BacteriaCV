@@ -2,6 +2,8 @@
 
 > STATUS: FINAL (version 1.0). The users and goals have been validated through product-brainstorming sessions.
 
+> Current as of 26 December 2026. The project is paused. See [CHECKPOINT.md](CHECKPOINT.md) for the state and the open work.
+
 ## 1. Project Origin
 This project is an implementation of case study A from a Biology course assignment, with the report title "Conceptual Design of a Computer Vision Based Computing System for Classifying Bacterial Cell Shape and Gram Status from Digital Microscopic Images". The report was written by Alfiz Ilham (260411101100105), Computer Engineering Study Program, Universitas Syiah Kuala, 2026.
 
@@ -49,3 +51,17 @@ Priority when a conflict arises: report quality and the rubric come first; the p
 
 ## 8. Decisions Already Agreed
 See SPEC.md sections 2 through 9 and PRD.md section 10. Summary: random split per image, macro F1-score as the primary reference, class weighting, per-image classification, and a simple web interface with a sequential preprocessing stage panel.
+
+## 9. History
+
+| When | What happened |
+|------|---------------|
+| First version (v1) | Python model and a FastAPI page, hosted on Railway. The Android app lived in a separate repository, `BacteriaCVMobile` |
+| November 2026 | Rebuilt as one MVC monorepo (#1); public website with demo mode, documentation and changelog; API rate limit; releases v1.0.0 to v1.0.3 |
+| December 2026 | Project paused. Railway off, documentation merged into `docs/`, releases replaced by v0.1.0 |
+
+The older documents (Android spike report, security audit, code review) were removed from the tree on 26 December 2026. They remain in git history at commit `2a3a0b0`.
+
+## 10. Data Source and Attribution
+
+DIBaS (Zielinski et al., 2017, PLOS ONE 12(9):e0184554). The 32 training archives are about 4.1 GB and can be downloaded again with `python -m bacteriacv.datasets.download`; the SHA-256 of each is in `apps/api/data/raw/zips_manifest.csv`. The source server has an expired TLS certificate. Sample images in the repository are reduced copies from that dataset.
